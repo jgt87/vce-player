@@ -19,6 +19,7 @@ No key acquisition occurs; undecoded records are skipped.
 """
 import hashlib
 import re
+from exam_engine import player_time_limit
 from richview import parse_nested_documents, parse_richview, _png_valid
 from question_schema import parse_question_schema
 
@@ -253,9 +254,12 @@ def practice_exam(container, source_digest):
         raise ValueError('No fully decoded textual questions are available for practice.')
     total = len(container['records'])
     scope = f'Decoded subset: {len(questions)} of {total} source records. Scoring applies only to this subset.'
+    # Honour the header time limit only inside the Player's own 1..999-minute range
+    # (TStartExamForm.TimeLimitEdit); anything else is treated as unknown.
+    minutes = player_time_limit(container['metadata'].get('time_limit_minutes'))
     exam = dict(title=container['metadata']['title'] + ' — decoded subset practice',
                 exam_number=container['metadata']['exam_number'], questions=questions,
-                passing_score=70, time_limit_minutes=30, practice_only=True,
+                passing_score=70, time_limit_minutes=minutes or 30, practice_only=True,
                 source_count=total, scope_notice=scope)
     # Different subset/rendering versions cannot accidentally resume one another.
     indexes = ','.join(str(q['source_index']) for q in questions)

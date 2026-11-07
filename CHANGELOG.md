@@ -7,6 +7,16 @@ package versions its findings in `docs/` and `analysis/`.
 ## [Unreleased]
 
 ### Added
+- `docs/PLAYER-SCORING-RULES.md`: the original Player's statically recovered
+  scoring and session rules (1000-point scale, `Round(Σearned/Σpoints×1000)`
+  with half-to-even rounding, item-correct = earned == points, section percent,
+  pass/fail comparison, randomize-once shuffle, empty-selection refusal, 1–999
+  minute time limit), with function addresses and evidence IDs.
+- `exam_engine` helpers implementing those rules (`player_score`,
+  `player_section_percent`, `player_item_correct`, `player_passed`,
+  `player_time_limit`), tested on synthetic inputs in
+  `tests/test_player_rules.py`. Not wired into `score()`: native per-item
+  points and per-type partial credit are not established.
 - Scoring engine gained four question types: `order` (exact item sequence),
   `connect` (unordered set of `[source, target, connector]` relationships),
   `hotspot` (set of correct image regions) and `point` (click inside a
@@ -39,6 +49,8 @@ package versions its findings in `docs/` and `analysis/`.
   reorder, connect, hotspot and point widgets to a scored result.
 
 ### Changed
+- Native practice uses the container header's time limit when it is within the
+  Player's 1–999 minute range, otherwise the previous 30-minute default.
 - `native_study.py` refactored into per-type builders (`BUILDERS` dispatch);
   choice promotion behavior is unchanged. The practice-session resume key tag is
   bumped to `native-practice-v3` so earlier choice-only sessions do not resume

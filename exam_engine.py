@@ -103,6 +103,62 @@ def score(exam, answers):
     return result
 
 
+# Original VCE Player (demo player.exe, SHA-256 1e39a3e8...) scoring rules, recovered
+# statically; see docs/PLAYER-SCORING-RULES.md. These helpers are not wired into
+# `score` yet: per-item point values are not decoded from native records, and how
+# each question type awards earned points (partial credit) is not established.
+PLAYER_SCORE_SCALE = 1000          # "%d/1000" at 0x99b874; 1000.0 at 0xa65330
+PLAYER_TIME_LIMIT_RANGE = (1, 999)  # TStartExamForm.TimeLimitEdit Min=1, Max=0x3e7
+
+
+def _player_ratio(items, scale):
+    """Round(sum earned / sum points * scale), or None when there are no points.
+
+    `items` holds (earned, points, excluded) triples mirroring item fields
+    +0x20, +0x1c and the flag at +0x28. Points always count; earned only when
+    the item is not excluded. Python's round() is round-half-to-even, matching
+    the x87 `fistp` in 0x40705c under Delphi's default control word.
+    """
+    earned_total = points_total = 0
+    for earned, points, excluded in items:
+        points_total += points
+        if not excluded:
+            earned_total += earned
+    if points_total == 0:
+        return None
+    return round(earned_total / points_total * scale)
+
+
+def player_score(items):
+    """Exam score on the 0..1000 scale (0xa652c4); 0 when there are no points."""
+    value = _player_ratio(items, PLAYER_SCORE_SCALE)
+    return 0 if value is None else value
+
+
+def player_section_percent(items):
+    """Section percent (0xa654ec): same formula x100, -1 (row hidden) with no points."""
+    value = _player_ratio(items, 100)
+    return -1 if value is None else value
+
+
+def player_item_correct(earned, points):
+    """An item counts as correct exactly when earned == its points (0x9945fc)."""
+    return earned == points
+
+
+def player_passed(score_value, required):
+    """Fail when score < required score, else Pass (0x99b4f4 / 0xa656c8)."""
+    return required <= score_value
+
+
+def player_time_limit(minutes):
+    """Return `minutes` when inside the Player's accepted 1..999 range, else None."""
+    low, high = PLAYER_TIME_LIMIT_RANGE
+    if type(minutes) is int and low <= minutes <= high:
+        return minutes
+    return None
+
+
 class Store:
     def __init__(self, path):
         self.db = sqlite3.connect(path)

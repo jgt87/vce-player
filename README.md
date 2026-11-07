@@ -58,6 +58,7 @@ application, bypass its licensing, or process third-party exam-dump files.
 - **docs/VCE-FILE-FORMAT.md** — header, version dispatch, keystream algorithm + codec, metadata/record model, the integrity gate.
 - **docs/APPLICATION-ARCHITECTURE.md** — class model, start/run call chain, static-only functions, SQLite schema + BLOBs, network/crypto (AES=TLS).
 - **docs/RUNTIME-VALIDATION.md** — methodology, evidence index, validation matrix, tooling gotchas.
+- **docs/PLAYER-SCORING-RULES.md** — the Player's recovered score formula, rounding, pass/fail, shuffle and time-limit rules.
 - **analysis/phase3/codec/vce_codec.py** — validated reference codec for the keystream field format (decode + round-trip encode).
 - **analysis/** — full evidence trees (Phase 1–3 REA dossiers and Frida captures).
 
